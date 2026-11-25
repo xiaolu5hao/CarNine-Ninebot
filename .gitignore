@@ -15,6 +15,8 @@ captures/
 
 # 本地凭据 / 取证资料（不要提交）
 secrets.properties
+keystore.properties
+dist/
 references.properties
 work/
 References/
