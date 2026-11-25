@@ -1,0 +1,87 @@
+<resources>
+    <string name="app_name">CarNine</string>
+    <string name="app_subtitle">手机导航 → 九号仪表 · 投屏直通</string>
+
+    <string name="label_ip">仪表 IP</string>
+    <string name="label_fps">输出帧率</string>
+    <string name="hint_ip">192.168.1.1</string>
+
+    <string name="btn_start">开始投屏</string>
+    <string name="btn_stop">停止</string>
+    <string name="btn_copy_log">复制日志</string>
+    <string name="btn_export_log">导出 .log</string>
+
+    <string name="tab_connect">连接</string>
+    <string name="tab_carlife">CarLife 画面</string>
+    <string name="tab_about">关于</string>
+    <string name="preview_hint">小窗里是手机投给仪表的同一路画面（848×480）。在画面上按拖动即可操作手机，操作会同时反映到仪表。</string>
+
+    <string name="status_idle">未开始</string>
+    <string name="stats_idle">仪表 — · 输出 — · 已发 0 帧</string>
+    <string name="log_title">日志</string>
+    <string name="log_collapsed_hint">（点此展开日志）</string>
+    <string name="log_idle">日志会显示在这里</string>
+
+    <string name="tutorial_title">使用教程</string>
+    <string name="tutorial_body">CarNine 1.0.0 一键完成 BLE 自举 + Wi-Fi Direct + 投屏：
+
+1. 先在系统设置或最近任务里把「九号出行」App 强制停止（它会一直占着仪表的 BLE，和 CarNine 只能二选一）。
+2. 回到 CarNine，仪表 IP 保持 192.168.1.1（连上仪表 Wi-Fi 后会自动改用它的组主 IP），帧率选 20。
+3. 点「开始投屏」：CarNine 会自动连仪表 BLE → 完成 PRE_COMM/AUTH → 导航开始 → 自动加入仪表 Wi-Fi Direct（DIRECT-…）→ 拉起 Car+ → 推流。
+4. 十几秒内仪表就会显示 CarLife 画面，CarNine 会自动停在「CarLife 画面」页；不用再等「画面加载中」，也不用划掉九号出行。
+5. 想在本机操作，直接用「CarLife 画面」小窗，触摸会同时作用到仪表。
+6. 若 30 秒仍停在「画面加载中」：点「停止」再点「开始投屏」；还不行就检查蓝牙/Wi-Fi 是否打开、九号出行是否真的停了，并到「手动连接」页逐项排错。
+7. 出问题点「复制日志」或「导出 .log」，把日志发给我。
+
+说明：不转发声音（仪表没有音频通道）；仪表不支持触控。</string>
+
+    <string name="disclaimer_title">使用须知</string>
+    <string name="disclaimer_body">本软件完全开源且免费、请勿用于商业用途！
+
+用法：先强停九号出行 App，回到本 App 点「开始投屏」。CarNine 会自己完成仪表 BLE 握手、加入仪表 Wi-Fi Direct，再以 CarLife 车机端身份接管画面并原样转发给仪表。投屏期间不要同时打开九号出行 App 的蓝牙导航，否则两边会抢 BLE。</string>
+    <string name="disclaimer_ok">我已知晓</string>
+
+    <string name="notif_channel">投屏服务</string>
+    <string name="notif_title">CarNine 正在投屏</string>
+    <string name="notif_text">保持屏幕熄灭也能继续发送画面</string>
+
+    <string name="carplus_missing">未检测到 Car+（com.oplus.ocar）</string>
+    <string name="carplus_found">Car+ 版本 %1$s</string>
+
+    <string-array name="fps_entries">
+        <item>20 fps</item>
+        <item>25 fps</item>
+        <item>30 fps</item>
+    </string-array>
+    <integer-array name="fps_values">
+        <item>20</item>
+        <item>25</item>
+        <item>30</item>
+    </integer-array>
+
+    <string name="ble_entry">手动连接</string>
+    <string name="ble_title">手动连接</string>
+    <string name="ble_idle">未连接</string>
+    <string name="ble_hint">先强停九号出行 App（它会占着 BLE）。连接 → AUTH 成功 → 「导航开始」→「扫描/连接仪表 P2P」→「启动 UDP 投屏」。仪表只有进入投屏页才会接收视频；P2P 没连上时 UDP 包到不了仪表。</string>
+    <string name="ble_mac">MAC</string>
+    <string name="ble_serial">SN</string>
+    <string name="ble_secret">密钥</string>
+    <string name="ble_btn_connect">连接并握手</string>
+    <string name="ble_btn_disconnect">断开</string>
+    <string name="ble_btn_nav_on">导航开始</string>
+    <string name="ble_btn_nav_off">导航结束</string>
+    <string name="ble_btn_cast">启动 UDP 投屏</string>
+    <string name="ble_btn_stop_cast">停止投屏</string>
+    <string name="ble_btn_auto">一键：BLE 自举 + 开始投屏</string>
+    <string name="ble_wifi_idle">Wi-Fi：未检测</string>
+    <string name="ble_btn_wifi_scan">扫描仪表 P2P</string>
+    <string name="ble_btn_wifi_connect">连接仪表 P2P</string>
+    <string name="ble_btn_wifi_settings">Wi-Fi 设置</string>
+
+    <!-- 关于页 -->
+    <string name="about_desc">CarNine 把 ColorOS Car+ 的 CarLife 画面，经九号仪表的 BLE 导航通道 + Wi-Fi Direct + UDP 视频通道，原样投到 848×480 的仪表屏上。\n\n它不修改官方 App，也不依赖九号出行的后台存活：App 自己完成 BLE 握手、导航开始、P2P 建链和视频转发。</string>
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_author">作者：xiaolu5hao</string>
+    <string name="about_github">GitHub：github.com/xiaolu5hao/CarNine-Ninebot</string>
+    <string name="about_tip">点击上面的 GitHub 一行，会用浏览器打开项目主页。</string>
+</resources>

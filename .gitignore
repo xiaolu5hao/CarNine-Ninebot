@@ -1,0 +1,31 @@
+# Android / Gradle
+*.iml
+.gradle/
+build/
+**/build/
+local.properties
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# 本地凭据 / 取证资料（不要提交）
+secrets.properties
+references.properties
+work/
+References/
+Known-Information/
+*.log
+*.cfa
+*.curf
+btsnoop*
+device_list_cache.json
+shared_prefs/
+
+# OS
+.DS_Store
+Thumbs.db
