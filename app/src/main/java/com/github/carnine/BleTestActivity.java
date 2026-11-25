@@ -43,6 +43,8 @@ public final class BleTestActivity extends AppCompatActivity {
     private EditText macInput;
     private EditText serialInput;
     private EditText secretInput;
+    private EditText wifiSsidInput;
+    private EditText wifiPasswordInput;
     private Button connectButton;
     private Button disconnectButton;
     private Button navOnButton;
@@ -97,6 +99,8 @@ public final class BleTestActivity extends AppCompatActivity {
         macInput = findViewById(R.id.bleMac);
         serialInput = findViewById(R.id.bleSerial);
         secretInput = findViewById(R.id.bleSecret);
+        wifiSsidInput = findViewById(R.id.bleWifiSsid);
+        wifiPasswordInput = findViewById(R.id.bleWifiPassword);
         connectButton = findViewById(R.id.bleConnect);
         disconnectButton = findViewById(R.id.bleDisconnect);
         navOnButton = findViewById(R.id.bleNavOn);
@@ -106,6 +110,8 @@ public final class BleTestActivity extends AppCompatActivity {
         macInput.setText(sp.getString("ble_mac", ""));
         serialInput.setText(sp.getString("ble_serial", ""));
         secretInput.setText(sp.getString("ble_secret", ""));
+        wifiSsidInput.setText(sp.getString("dash_wifi_ssid", ""));
+        wifiPasswordInput.setText(sp.getString("dash_wifi_password", ""));
         disconnectButton.setEnabled(false);
 
         castWifi = new CastWifi(this, new CastWifi.Listener() {
@@ -216,11 +222,19 @@ public final class BleTestActivity extends AppCompatActivity {
             append("blue_secret 太短，应为 16 个字符");
             return;
         }
-        getSharedPreferences("carnine", MODE_PRIVATE).edit()
+        String wifiSsid = wifiSsidInput.getText().toString().trim();
+        String wifiPwd = wifiPasswordInput.getText().toString().trim();
+        SharedPreferences.Editor editor = getSharedPreferences("carnine", MODE_PRIVATE).edit()
                 .putString("ble_mac", mac)
                 .putString("ble_serial", serial)
-                .putString("ble_secret", secret)
-                .apply();
+                .putString("ble_secret", secret);
+        if (!wifiSsid.isEmpty()) {
+            editor.putString("dash_wifi_ssid", wifiSsid);
+        }
+        if (!wifiPwd.isEmpty()) {
+            editor.putString("dash_wifi_password", wifiPwd);
+        }
+        editor.apply();
         if (client != null) {
             client.close();
         }

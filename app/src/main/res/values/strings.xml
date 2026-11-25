@@ -66,6 +66,10 @@
     <string name="ble_mac">MAC</string>
     <string name="ble_serial">SN</string>
     <string name="ble_secret">密钥</string>
+    <string name="ble_wifi_ssid">Wi-Fi 名</string>
+    <string name="ble_wifi_ssid_hint">仪表 Wi-Fi 的 SSID（DIRECT-… 或热点名）</string>
+    <string name="ble_wifi_password">Wi-Fi 密码</string>
+    <string name="ble_wifi_password_hint">仪表 Wi-Fi 密码（至少 8 位）</string>
     <string name="ble_btn_connect">连接并握手</string>
     <string name="ble_btn_disconnect">断开</string>
     <string name="ble_btn_nav_on">导航开始</string>
@@ -84,4 +88,25 @@
     <string name="about_author">作者：xiaolu5hao</string>
     <string name="about_github">GitHub：github.com/xiaolu5hao/CarNine-Ninebot</string>
     <string name="about_tip">点击上面的 GitHub 一行，会用浏览器打开项目主页。</string>
+    <string name="setup_title">先填写车辆信息</string>
+    <string name="setup_intro">CarNine 需要车辆的 BLE 信息和车机 Wi-Fi 才能自举投屏：蓝牙地址、14 位序列号（广播名）、blue_secret，以及仪表 Wi-Fi 的 SSID 和密码。填写一次后会保存在本机。获取方法见 README「配置自己的车」。</string>
+    <string name="setup_mac_label">蓝牙地址（MAC）</string>
+    <string name="setup_mac_hint">AA:BB:CC:11:22:33</string>
+    <string name="setup_serial_label">序列号（广播名，14 位）</string>
+    <string name="setup_serial_hint">2PDEA000000000</string>
+    <string name="setup_secret_label">blue_secret（16 个字符）</string>
+    <string name="setup_secret_hint">在官方 App 的设备缓存里提取</string>
+    <string name="setup_wifi_ssid_label">车机 Wi-Fi 名称（SSID）</string>
+    <string name="setup_wifi_ssid_hint">DIRECT-XXXXXXXX 或车机热点名</string>
+    <string name="setup_wifi_password_label">车机 Wi-Fi 密码</string>
+    <string name="setup_wifi_password_hint">至少 8 位，见仪表/随车说明</string>
+    <string name="setup_error_ssid">车机 Wi-Fi 名称不能为空</string>
+    <string name="setup_error_wifi_password">车机 Wi-Fi 密码太短，至少 8 位</string>
+    <string name="setup_error_mac">蓝牙地址格式不对，应为 AA:BB:CC:11:22:33</string>
+    <string name="setup_error_serial">序列号不能为空（通常是 14 位广播名）</string>
+    <string name="setup_error_secret">blue_secret 太短，应为 16 个字符</string>
+    <string name="setup_save">保存并继续</string>
+    <string name="setup_manual">去「手动连接」页填写</string>
+    <string name="setup_required">请先填写车辆信息，否则无法开始投屏</string>
+    <string name="setup_saved">车辆信息已保存</string>
 </resources>

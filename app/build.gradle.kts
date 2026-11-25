@@ -23,8 +23,8 @@ android {
         // MI 4S（Android 10，API 29）也要能装，BLE 走「扫描广播名 → 连接」兼容路径
         minSdk = 29
         targetSdk = 34
-        versionCode = 21
-        versionName = "1.0.0"
+        versionCode = 22
+        versionName = "1.0.0_public"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

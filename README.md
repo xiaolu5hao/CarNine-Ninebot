@@ -2,7 +2,7 @@
 
 **把手机导航投到九号电动车仪表上——用 CarLife 车机端 + 九号 UDP 直通，零转码。**
 
-> 当前版本：**1.0.0（versionCode 21）** · minSdk 29 / targetSdk 34 · 包名 `com.github.carnine`
+> 当前版本：**1.0.0_public（versionCode 22）** · minSdk 29 / targetSdk 34 · 包名 `com.github.carnine`
 > 状态：已在真机（realme 测试机 / Android 16 + 九号 Mz MIX 2025 仪表）跑通「手机导航 → 仪表画面」，仍有若干稳定性与体验问题，见 [§9 已知问题](#9-已知问题与限制)。
 
 ---
@@ -268,7 +268,7 @@ UdpLink.sendFrame(packets)            // 5012，8 包一次 750µs 节流
 
 关键点：**仪表只有先被 BLE 带进投屏页，才会接收 UDP 视频**；而 UDP 必须走 Wi-Fi Direct 那个网络，否则包会从移动数据发出去，仪表毫无反应。
 
-BLE 身份（MAC/序列号/blue_secret）存在 `SharedPreferences("carnine")`；仓库**不提供默认值**，首次使用必须到「手动连接」页填写自己的车。
+BLE 身份（MAC/序列号/blue_secret）与仪表 Wi-Fi（SSID/密码）存在 `SharedPreferences("carnine")`；仓库**不提供默认值**。首次打开 CarNine 会弹**不可跳过**的「先填写车辆信息」对话框，五项都填齐才能开始投屏；之后可在「手动连接」页修改。
 
 ### 占位图与 60 秒超时
 
@@ -409,8 +409,10 @@ export ANDROID_HOME="$HOME/Android/Sdk"   # 改成你的 SDK 路径
 | BLE MAC | 手机蓝牙扫描，广播名是序列号的那台车 | `AA:BB:CC:11:22:33` |
 | 序列号（SN） | 车架号 / BLE 广播名，14 个字符 | `2PDEA000000000` |
 | `blue_secret` | 官方 App 私有数据 `files/device_list_cache.json` 的 `blue_secret` 字段（root/Shizuku 或自行导出） | 16 个字符，示例 `0011223344556677` |
+| 仪表 Wi-Fi 名称（SSID） | 仪表进入投屏页后手机 Wi-Fi 列表里新出现的热点，通常是 `DIRECT-` 开头；也可能是随车说明书里的固定热点名 | `DIRECT-XXXXXXXX` |
+| 仪表 Wi-Fi 密码 | 随车说明书 / 仪表投屏页提示；部分车型固定为 8 位数字 | `<P2P_PASSWORD>` |
 
-填法：打开 CarNine →「手动连接」→ 填入三项 →「连接并握手」成功一次即写入 `SharedPreferences`；之后主界面「开始投屏」会自动使用。
+填法：首次打开 CarNine 会弹出**不可跳过**的「先填写车辆信息」，五项全部填对点「保存并继续」后才会进入主界面；也可以在「手动连接」页随时修改这五项。保存后主界面「开始投屏」会自动使用：先走 Wi-Fi Direct 建组，连不上再用这里的 SSID/密码直接加入仪表热点。
 
 > 不要把填好的 `shared_prefs`、日志、抓包提交到仓库；`blue_secret` 等同于你车的 BLE 钥匙。
 
@@ -430,10 +432,11 @@ keyPassword=******
 ### 8.2 使用（1.0.0 起一键）
 
 1. **先强停九号出行**（设置 → 应用 → 强制停止，或最近任务划掉后再进设置确认）；它和 CarNine 只能有一个占用仪表 BLE；
-2. 打开 CarNine →「连接」页：IP 保持 `192.168.1.1`（连上仪表 P2P 后会自动换用组主 IP）、帧率 20 → 点「开始投屏」；
-3. CarNine 自动完成：BLE 握手 → 仪表切导航页 → 加入仪表 Wi-Fi Direct → 拉起 Car+ → 推流；
-4. 手机会先跳到 CarLife，再自动回到 CarNine 的「CarLife 画面」页；仪表先显示「CarNine 画面加载中」，随后切到手机画面；
-5. 在小窗里点/拖可操控手机，仪表同步变化；点「停止」会结束导航并退出 P2P 组，仪表回到原界面。
+2. 首次打开 CarNine 先按提示填写车辆信息（BLE MAC/SN/blue_secret + 仪表 Wi-Fi SSID/密码），保存后才能开始；
+3. 打开 CarNine →「连接」页：IP 保持 `192.168.1.1`（连上仪表 P2P 后会自动换用组主 IP）、帧率 20 → 点「开始投屏」；
+4. CarNine 自动完成：BLE 握手 → 仪表切导航页 → 加入仪表 Wi-Fi Direct → 拉起 Car+ → 推流；
+5. 手机会先跳到 CarLife，再自动回到 CarNine 的「CarLife 画面」页；仪表先显示「CarNine 画面加载中」，随后切到手机画面；
+6. 在小窗里点/拖可操控手机，仪表同步变化；点「停止」会结束导航并退出 P2P 组，仪表回到原界面。
 
 > 调试：连接页还有「手动连接」入口，可单独验证 BLE 握手、导航帧与 P2P 连接，日志更细。
 

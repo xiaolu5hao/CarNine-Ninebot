@@ -432,7 +432,27 @@ public final class CarNineEngine {
         if (ip != null && !ip.isEmpty()) {
             return ip;
         }
-        log("没连上仪表 Wi-Fi Direct，退回 " + config.dashIp + "（多半收不到画面）");
+        // 部分固件只开普通热点、不走 P2P：用首次填写/「手动连接」页保存的 SSID+密码兜底。
+        String ssid = context.getSharedPreferences("carnine", Context.MODE_PRIVATE)
+                .getString("dash_wifi_ssid", "");
+        String wifiPwd = context.getSharedPreferences("carnine", Context.MODE_PRIVATE)
+                .getString("dash_wifi_password", "");
+        if (ssid != null && !ssid.isEmpty() && wifiPwd != null && wifiPwd.length() >= 8) {
+            log("Wi-Fi Direct 没连上，尝试直接连接仪表 Wi-Fi（" + ssid + "）…");
+            if (wifi.requestWifi(ssid, wifiPwd)) {
+                long wifiDeadline = SystemClock.elapsedRealtime() + 20_000;
+                while (running && SystemClock.elapsedRealtime() < wifiDeadline) {
+                    if (wifi.isConnected()) {
+                        String wip = wifi.groupOwnerIp();
+                        if (wip != null && !wip.isEmpty()) {
+                            return wip;
+                        }
+                    }
+                    Thread.sleep(500);
+                }
+            }
+        }
+        log("没连上仪表 Wi-Fi，退回 " + config.dashIp + "（多半收不到画面）");
         return config.dashIp;
     }
 

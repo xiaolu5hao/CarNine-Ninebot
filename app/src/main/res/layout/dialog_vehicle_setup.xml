@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="4dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/setup_intro"
+        android:textSize="13sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="@string/setup_mac_label"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/setupMac"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:autofillHints=""
+        android:hint="@string/setup_mac_hint"
+        android:inputType="textVisiblePassword"
+        android:maxLines="1"
+        android:textSize="15sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="@string/setup_serial_label"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/setupSerial"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:autofillHints=""
+        android:hint="@string/setup_serial_hint"
+        android:inputType="textVisiblePassword"
+        android:maxLines="1"
+        android:textSize="15sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="@string/setup_secret_label"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/setupSecret"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:autofillHints=""
+        android:hint="@string/setup_secret_hint"
+        android:inputType="textVisiblePassword"
+        android:maxLines="1"
+        android:textSize="15sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="@string/setup_wifi_ssid_label"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/setupWifiSsid"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:autofillHints=""
+        android:hint="@string/setup_wifi_ssid_hint"
+        android:inputType="textVisiblePassword"
+        android:maxLines="1"
+        android:textSize="15sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="@string/setup_wifi_password_label"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/setupWifiPassword"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:autofillHints=""
+        android:hint="@string/setup_wifi_password_hint"
+        android:inputType="textVisiblePassword"
+        android:maxLines="1"
+        android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/setupError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:textColor="#FFFF5252"
+        android:textSize="13sp"
+        android:visibility="gone" />
+</LinearLayout>

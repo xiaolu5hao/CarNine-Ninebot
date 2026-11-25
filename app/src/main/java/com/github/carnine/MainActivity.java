@@ -83,6 +83,12 @@ public final class MainActivity extends AppCompatActivity {
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private long renderedVersion = -1;
+    private AlertDialog setupDialog;
+    private EditText setupMac;
+    private EditText setupSerial;
+    private EditText setupSecret;
+    private EditText setupWifiSsid;
+    private EditText setupWifiPassword;
 
     private final Runnable refreshLog = new Runnable() {
         @Override
@@ -190,7 +196,10 @@ public final class MainActivity extends AppCompatActivity {
         showTab(TAB_CONNECT);
 
         showDeviceInfo();
-        maybeAskDisclaimer();
+        boolean disclaimerShown = maybeAskDisclaimer();
+        if (!disclaimerShown && !vehicleConfigComplete()) {
+            showVehicleSetup();
+        }
         requestNotificationPermission();
 
         Intent bind = new Intent(this, CarNineService.class);
@@ -204,11 +213,20 @@ public final class MainActivity extends AppCompatActivity {
         super.onResume();
         applyPreview();
         updateButtons();
+        // 用户可能刚在「手动连接」页填完并保存：信息齐了就收起强制填写框。
+        if (setupDialog != null && setupDialog.isShowing() && vehicleConfigComplete()) {
+            setupDialog.dismiss();
+            setupDialog = null;
+        }
     }
 
     @Override
     protected void onDestroy() {
         ui.removeCallbacks(refreshLog);
+        if (setupDialog != null) {
+            setupDialog.dismiss();
+            setupDialog = null;
+        }
         if (bound) {
             unbindService(connection);
             bound = false;
@@ -299,6 +317,11 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void start() {
+        if (!vehicleConfigComplete()) {
+            toast(getString(R.string.setup_required));
+            showVehicleSetup();
+            return;
+        }
         if (!bound || service == null) {
             toast("服务还没连上，稍等再试");
             return;
@@ -514,19 +537,107 @@ public final class MainActivity extends AppCompatActivity {
 
     /* ------------------------------------------------------------------ */
 
-    private void maybeAskDisclaimer() {
+    /** @return true 表示这次弹了免责声明（车辆信息要等它确认后再弹，避免叠窗）。 */
+    private boolean maybeAskDisclaimer() {
         SharedPreferences sp = getSharedPreferences("carnine", MODE_PRIVATE);
         if (sp.getBoolean("disclaimer_ok", false)) {
-            return;
+            return false;
         }
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.disclaimer_title)
                 .setMessage(R.string.disclaimer_body)
                 .setCancelable(false)
-                .setPositiveButton(R.string.disclaimer_ok, (d, w) ->
-                        sp.edit().putBoolean("disclaimer_ok", true).apply())
+                .setPositiveButton(R.string.disclaimer_ok, (d, w) -> {
+                    sp.edit().putBoolean("disclaimer_ok", true).apply();
+                    if (!vehicleConfigComplete()) {
+                        showVehicleSetup();
+                    }
+                })
                 .create();
         dialog.show();
+        return true;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* 首次进入：强制填写车辆 BLE 信息 + 仪表 Wi-Fi                          */
+    /* ------------------------------------------------------------------ */
+
+    private boolean vehicleConfigComplete() {
+        SharedPreferences sp = getSharedPreferences("carnine", MODE_PRIVATE);
+        String mac = sp.getString("ble_mac", "").trim();
+        String serial = sp.getString("ble_serial", "").trim();
+        String secret = sp.getString("ble_secret", "").trim();
+        String ssid = sp.getString("dash_wifi_ssid", "").trim();
+        String wifiPwd = sp.getString("dash_wifi_password", "").trim();
+        return !mac.isEmpty() && mac.matches("([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}")
+                && !serial.isEmpty() && secret.length() >= 8
+                && !ssid.isEmpty() && wifiPwd.length() >= 8;
+    }
+
+    private void showVehicleSetup() {
+        if (setupDialog != null && setupDialog.isShowing()) {
+            return;
+        }
+        View content = getLayoutInflater().inflate(R.layout.dialog_vehicle_setup, null);
+        setupMac = content.findViewById(R.id.setupMac);
+        setupSerial = content.findViewById(R.id.setupSerial);
+        setupSecret = content.findViewById(R.id.setupSecret);
+        setupWifiSsid = content.findViewById(R.id.setupWifiSsid);
+        setupWifiPassword = content.findViewById(R.id.setupWifiPassword);
+        TextView error = content.findViewById(R.id.setupError);
+
+        SharedPreferences sp = getSharedPreferences("carnine", MODE_PRIVATE);
+        setupMac.setText(sp.getString("ble_mac", ""));
+        setupSerial.setText(sp.getString("ble_serial", ""));
+        setupSecret.setText(sp.getString("ble_secret", ""));
+        setupWifiSsid.setText(sp.getString("dash_wifi_ssid", ""));
+        setupWifiPassword.setText(sp.getString("dash_wifi_password", ""));
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.setup_title)
+                .setView(content)
+                .setCancelable(false)
+                .setPositiveButton(R.string.setup_save, null)
+                .setNeutralButton(R.string.setup_manual, (d, w) ->
+                        startActivity(new Intent(this, BleTestActivity.class)))
+                .create();
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String mac = setupMac.getText().toString().trim();
+            String serial = setupSerial.getText().toString().trim();
+            String secret = setupSecret.getText().toString().trim();
+            String ssid = setupWifiSsid.getText().toString().trim();
+            String wifiPwd = setupWifiPassword.getText().toString().trim();
+            String problem = null;
+            if (!mac.matches("([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}")) {
+                problem = getString(R.string.setup_error_mac);
+            } else if (serial.isEmpty()) {
+                problem = getString(R.string.setup_error_serial);
+            } else if (secret.length() < 8) {
+                problem = getString(R.string.setup_error_secret);
+            } else if (ssid.isEmpty()) {
+                problem = getString(R.string.setup_error_ssid);
+            } else if (wifiPwd.length() < 8) {
+                problem = getString(R.string.setup_error_wifi_password);
+            }
+            if (problem != null) {
+                error.setText(problem);
+                error.setVisibility(View.VISIBLE);
+                return;
+            }
+            sp.edit()
+                    .putString("ble_mac", mac)
+                    .putString("ble_serial", serial)
+                    .putString("ble_secret", secret)
+                    .putString("dash_wifi_ssid", ssid)
+                    .putString("dash_wifi_password", wifiPwd)
+                    .apply();
+            LogBook.get().add("已保存车辆信息: " + mac + " · " + serial + " · Wi-Fi " + ssid);
+            toast(getString(R.string.setup_saved));
+            dialog.dismiss();
+            setupDialog = null;
+        }));
+        dialog.show();
+        setupDialog = dialog;
     }
 
     private void requestNotificationPermission() {

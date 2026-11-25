@@ -6,7 +6,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
 import android.net.wifi.WifiManager;
+import android.net.wifi.WifiNetworkSpecifier;
 import android.net.wifi.p2p.WifiP2pConfig;
 import android.net.wifi.p2p.WifiP2pDevice;
 import android.net.wifi.p2p.WifiP2pDeviceList;
@@ -65,6 +70,8 @@ public final class CastWifi implements Closeable {
     private volatile boolean connected;
     private volatile String groupOwnerIp;
     private volatile List<WifiP2pDevice> peers = new ArrayList<>();
+    private ConnectivityManager.NetworkCallback wifiCallback;
+    private Network wifiNetwork;
 
     public CastWifi(Context context, Listener listener) {
         this.context = context.getApplicationContext();
@@ -294,6 +301,77 @@ public final class CastWifi implements Closeable {
         }
     }
 
+    /**
+     * P2P 不可用时的备用链路：用系统 API 加入仪表自己的 Wi-Fi（SSID + 密码）。
+     * 仪表热点存在时同样能拿到 192.168.1.1，UDP 走 Wi-Fi 而不是移动数据。
+     */
+    public boolean requestWifi(String ssid, String password) {
+        if (ssid == null || ssid.trim().isEmpty() || password == null || password.length() < 8) {
+            listener.onLog("未配置仪表 Wi-Fi（SSID/密码），跳过 Wi-Fi 兜底");
+            return false;
+        }
+        ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm == null) {
+            return false;
+        }
+        releaseWifi(cm);
+        listener.onLog("尝试直接连接仪表 Wi-Fi: " + ssid);
+        WifiNetworkSpecifier specifier = new WifiNetworkSpecifier.Builder()
+                .setSsid(ssid.trim())
+                .setWpa2Passphrase(password)
+                .build();
+        NetworkRequest request = new NetworkRequest.Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .setNetworkSpecifier(specifier)
+                .build();
+        wifiCallback = new ConnectivityManager.NetworkCallback() {
+            @Override
+            public void onAvailable(Network network) {
+                wifiNetwork = network;
+                connected = true;
+                groupOwnerIp = "192.168.1.1";
+                listener.onLog("已连接仪表 Wi-Fi: " + ssid + "，仪表 IP " + groupOwnerIp);
+                listener.onP2pState(true, groupOwnerIp);
+            }
+
+            @Override
+            public void onLost(Network network) {
+                if (network != null && network.equals(wifiNetwork)) {
+                    wifiNetwork = null;
+                    connected = false;
+                    groupOwnerIp = null;
+                    listener.onLog("仪表 Wi-Fi 已断开");
+                    listener.onP2pState(false, null);
+                }
+            }
+
+            @Override
+            public void onUnavailable() {
+                listener.onLog("找不到仪表 Wi-Fi: " + ssid + "（确认仪表已进入投屏页/热点已开）");
+            }
+        };
+        try {
+            cm.requestNetwork(request, wifiCallback, 20_000);
+            return true;
+        } catch (Exception e) {
+            listener.onLog("请求仪表 Wi-Fi 失败: " + e.getMessage());
+            wifiCallback = null;
+            return false;
+        }
+    }
+
+    private void releaseWifi(ConnectivityManager cm) {
+        if (wifiCallback != null) {
+            try {
+                cm.unregisterNetworkCallback(wifiCallback);
+            } catch (Exception ignored) {
+            }
+            wifiCallback = null;
+        }
+        wifiNetwork = null;
+    }
+
     public boolean isConnected() {
         return connected;
     }
@@ -304,6 +382,10 @@ public final class CastWifi implements Closeable {
 
     /** 断开并移除当前 P2P 组（会顺带让仪表退出投屏页）。 */
     public void disconnect() {
+        ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm != null) {
+            releaseWifi(cm);
+        }
         if (manager == null || channel == null) {
             return;
         }
@@ -356,6 +438,10 @@ public final class CastWifi implements Closeable {
 
     @Override
     public void close() {
+        ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm != null) {
+            releaseWifi(cm);
+        }
         if (receiver != null) {
             try {
                 context.unregisterReceiver(receiver);
